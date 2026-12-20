@@ -10,6 +10,7 @@ on:
       - "assets/**"
       - "index.html"
       - "scripts/export_web_town.py"
+      - "scripts/generate_xbox_assets.ps1"
       - "src/rogersville_world/geo.py"
       - "data/rogersville_osm.json"
       - "data/rogersville_elevation.json"
