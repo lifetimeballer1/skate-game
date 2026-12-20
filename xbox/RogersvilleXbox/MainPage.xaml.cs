@@ -56,7 +56,7 @@ namespace RogersvilleXbox
 
                 Content = webView;
                 webView.Focus(FocusState.Programmatic);
-                webView.Source = new Uri("https://" + LocalHost + "/index.html");
+                webView.Source = new Uri("https://" + LocalHost + "/index.html?platform=xbox");
             }
             catch (Exception ex)
             {
