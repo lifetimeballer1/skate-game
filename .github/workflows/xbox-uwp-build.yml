@@ -20,7 +20,7 @@ on:
 
 jobs:
   build-uwp:
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
