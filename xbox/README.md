@@ -35,11 +35,17 @@ The script regenerates `town.json`, creates/reuses a local development signing c
 
 ## Deploy experiment to Xbox One
 
-1. Leave the Xbox in Developer Mode and sign in to a user account.
-2. In Dev Home, note the console IP and open Device Portal.
-3. Install the generated public `.cer` certificate on the console.
-4. Open `xbox\RogersvilleXbox.sln` in Visual Studio.
-5. Select x64, set the target to Remote Machine, enter the Xbox IP, choose Universal (Unencrypted Protocol), pair with the PIN and press F5.
+1. Open the latest successful **Xbox One UWP package build** under the GitHub Actions tab for this branch.
+2. Download the RogersvilleSkateGame-XboxOne-UWP-test artifact and unzip it on the Windows PC.
+3. On the Xbox, stay in Developer Mode and open Dev Home. Make sure Device Portal is enabled and note the console IP.
+4. From the PC browser, open the Xbox Device Portal using the address shown by Dev Home and sign in.
+5. Open Apps Manager → Deploy apps → Local Storage.
+6. Select the .msix package inside the RogersvilleXbox_0.1.0.0_x64_Test folder.
+7. Select the matching .cer certificate in that same folder.
+8. Add the x64 framework packages from the Dependencies\x64 folder if Device Portal asks for dependencies, then install.
+9. Launch Rogersville Skate Game from Dev Home's My games & apps list.
+
+The CI artifact includes the signed MSIX, its matching public certificate, and the framework dependency packages. The certificate is a self-signed development certificate for this test package only. Do not reuse it for a public release.
 
 A wired connection is preferable. Switch back to Retail Mode when finished testing.
 
