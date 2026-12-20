@@ -10,6 +10,7 @@ The primary project direction is a native Godot runtime for the Windows vertical
 
 - Packages the current browser reference locally in a UWP shell.
 - Reads the physical controller through `Windows.Gaming.Input.Gamepad` and forwards the mapping to the JavaScript adapter.
+- Starts with a conservative Xbox One rendering profile: 1× device pixel ratio, no MSAA and a 1024px shadow map. This is a baseline to measure on the console, not a proven performance result.
 - Keeps assets local; the packaged test does not depend on a live website.
 
 Use it only to answer narrow questions about controller input, package installation and WebView compatibility. Do not invest in adding the full town to this wrapper as the final architecture.
