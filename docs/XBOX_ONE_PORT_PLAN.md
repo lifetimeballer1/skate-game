@@ -2,49 +2,104 @@
 
 **Working branch:** `feat/xbox-one-port`  
 **Base branch:** `feat/rogersville-skate-world`  
-**Target requested:** a native, locally playable Xbox One build.
+**Target:** a real, low-memory game build for the original Xbox One.
 
-## Current state (2026-12-20)
+## Decision (2026-12-20)
 
-This repository is not yet a native game project. It currently contains:
+The UWP/WebView2 package already in this branch is **a temporary compatibility experiment only**. It is not the final game architecture and must not be treated as proof that the project is ported. Keep it available for quick controller/input experiments, but do not spend the main development effort tuning a browser shell into a console game.
 
-- A procedural Blender world factory that exports GLB assets.
-- A browser test game in `index.html` and `web/game.js`, rendered with vendored Three.js.
-- Python geometry, terrain, vehicle and player-kit code with pytest coverage.
-- No Godot project, no native Xbox project, no console export template and no committed final world GLB.
+The main path is:
 
-The browser build is useful as a gameplay reference, but it is not itself a native Xbox package.
+1. Preserve the current Three.js build as a gameplay/reference implementation.
+2. Build a native game runtime and a small, playable Windows executable first.
+3. Establish memory, frame-time and asset budgets before migrating the full town.
+4. Obtain an authorized Xbox One console development route (GDKX/approved engine port or a qualified porting partner).
+5. Only then produce and validate an actual Xbox One console package.
 
-## Developer Mode route — first playable milestone
+## Current repository state
 
-The user has a Windows PC and an Xbox One already in Developer Mode. The first practical target is therefore a **local UWP test package**, not a Store release and not a GDK-native game.
+- Blender is the procedural world and asset factory; Python builds roads, terrain, placements, vehicles and player-kit geometry.
+- `index.html` and `web/game.js` are the Three.js browser reference.
+- The platform-neutral controller mapping and tests are already in this branch.
+- `xbox/` contains an x64 UWP/WebView2 test shell and package script.
+- There is not yet a native Godot game project or an Xbox One GDKX build.
+- The final generated world/collision GLBs are local/regenerable and are not committed.
 
-Microsoft's official Xbox media-app sample demonstrates a UWP app hosting local HTML/JavaScript inside a full-screen WebView2. Microsoft announced WebView2 availability for Xbox in November 2023. This is the route implemented in this branch:
+## Platform facts that control the plan
 
-- Microsoft sample: https://github.com/microsoft/Media-App-Samples-for-Xbox
-- Microsoft announcement: https://blogs.windows.com/msedgedev/2023/11/01/webview2-for-xbox-announcement/
-- Microsoft UWP Xbox FAQ: https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/frequently-asked-questions
+- Xbox One Developer Mode can be used to test UWP packages, but that is not the same as access to the native Xbox GDKX toolchain.
+- Microsoft states that Xbox console GDKX access is for licensed partners. The public GDK is for PC; it does not contain the Xbox console extensions.
+- Microsoft's current Godot Xbox sample is for Xbox on PC and explicitly does **not** support Xbox One. A regular Godot desktop export is therefore not an Xbox One package.
+- Microsoft says UWP games are no longer accepted in the Xbox Store. Commercial console release requires the appropriate Xbox developer program and console route.
+- The existing WebView2/UWP shell is not a native DirectX/GDK game. It can be tested as an experiment, but browser rendering and memory behavior must never be assumed to meet the final target.
 
-This branch now contains an x64 UWP/WebView2 wrapper under `xbox/`. It packages the existing browser game locally (HTML, Three.js modules, textures, vehicle GLBs and generated `town.json`). It reads the physical Xbox controller in native UWP code via `Windows.Gaming.Input.Gamepad` and forwards the standard gamepad mapping to the existing JavaScript input adapter. That avoids relying on WebView2's Gamepad API provider on Xbox.
+References:
+- Xbox UWP FAQ: https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/frequently-asked-questions
+- Microsoft GDK repository and console-extension access: https://github.com/microsoft/GDK
+- Microsoft Godot Xbox sample limitations: https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/tutorials/getting-started-with-godot/gc-get-started-godot
+- Godot console-porting status: https://godotengine.org/consoles/
 
-The build script at `xbox/build-xbox.ps1` exports `town.json`, creates a local development signing certificate, and invokes MSBuild to create a signed sideload package. The certificate and output folders are gitignored and must remain local.
+## Engine and export decision
 
-**Important:** this is a WebView2-hosted UWP test app. It is not a native DirectX/GDK game, and it is not ready for Store publication. UWP games are no longer accepted in the Xbox Store; commercial publishing needs the appropriate Xbox program and platform route. The Xbox One's actual WebGL/WebView2 rendering, frame rate, memory and input must be tested on hardware.
+Use **Godot as the candidate native runtime for the Windows prototype**, because the repository already treats Blender as the asset factory and Godot as the intended runtime. Keep the runtime code and data portable, avoid engine-specific assumptions in world-generation Python, and do not claim that the prototype can export to Xbox One.
 
-## Native port path (later, only if needed)
+Before any Xbox-specific engine integration, confirm one of these is actually available:
+- an Xbox One-compatible GDKX/engine port under the user's approved developer access; or
+- a porting provider that explicitly supports the original Xbox One and the chosen Godot version.
 
-If the WebView2 test build cannot meet performance or compatibility requirements, investigate an authorized native Xbox port. Microsoft's current public Godot Xbox sample targets Xbox on PC and does not provide an Xbox One console export. Xbox console GDK extensions are restricted to licensed partners; do not claim a native console build can be produced from public desktop SDKs alone.
+Do not substitute the Xbox-on-PC Godot sample, a Windows desktop export, or UWP/WebView2 for this requirement.
 
-## Current implementation
+## Memory and performance rules
 
-1. Keep the browser build as the reference implementation.
-2. Keep the gamepad mapping platform-neutral and tested independently of Three.js.
-3. Build the UWP/WebView2 shell and package all browser runtime files locally.
-4. Bridge Xbox controller state from native UWP Gamepad API into the browser game.
-5. Build the x64 UWP package on Windows and deploy from Visual Studio to the Xbox One in Developer Mode.
-6. Test the actual console. Profile WebGL, frame pacing, memory, texture loading and controller response before deciding whether to optimize the WebView2 path or fund a native port.
+The original Xbox One is the minimum target, not a later Series console. Optimize for predictable peak memory and frame time, not just average performance.
 
-## Controller mapping established in this branch
+- Stream the world in spatial chunks; do not load the entire town's high-detail assets at startup.
+- Use low-poly collision meshes separate from render meshes.
+- Use LODs and distance/frustum culling for buildings, props, vegetation and vehicles.
+- Share meshes and materials; instance repeated objects.
+- Atlas textures where practical; use platform-supported compressed textures and conservative texture dimensions.
+- Avoid runtime generation of large numbers of unique materials, meshes, particles or physics bodies.
+- Pool frequently created objects and cap active traffic, pedestrians and effects.
+- Keep a fixed, documented budget for resident world chunks, texture memory, geometry, physics, audio and transient effects.
+- Instrument peak resident memory, scene-load spikes, GPU frame time, CPU frame time and worst-case traversal. Do not mark performance complete from editor estimates alone.
+- Every memory budget must be measured on the actual target hardware and updated from profiling evidence. Do not invent a console memory allowance from the PC prototype.
+
+For the temporary UWP wrapper, use the conservative app-class memory ceiling documented for UWP apps unless the package is formally classified and validated as a game. Do not enable unrelated capabilities to try to obtain a larger budget.
+
+## Milestones
+
+### M0 — platform gate
+- Confirm the exact console route and access requirements for the original Xbox One.
+- Keep the UWP wrapper explicitly experimental.
+- Record the exact Godot version and Windows export toolchain used for the PC prototype.
+
+### M1 — native Windows vertical slice
+- Create a minimal Godot project in a separate runtime folder.
+- Load one representative Rogersville block, not the whole town.
+- Add third-person movement, camera, controller support and one rideable vehicle.
+- Build a standalone Windows executable.
+- Record startup time, packaged size, resident RAM, peak RAM and frame-time percentiles.
+
+### M2 — asset pipeline and streaming
+- Import plain GLB assets (no Draco or meshopt compression; current Godot importer constraint).
+- Generate collision-only geometry.
+- Add chunk manifests and asynchronous load/unload with safe player-boundary handling.
+- Add LODs and shared material/mesh policies.
+- Test repeated traversal and chunk transitions for leaks and spikes.
+
+### M3 — full-town migration
+- Migrate the world incrementally, prioritizing the core playable route.
+- Preserve source traceability to Street View, satellite and OSM.
+- Validate road alignment, building placement and visual evidence before accepting each region.
+- Keep the existing browser preview available as a comparison tool.
+
+### M4 — authorized Xbox One build
+- Only after access is confirmed, integrate the approved Xbox One toolchain/engine port.
+- Build, deploy and profile on the original Xbox One.
+- Verify controller behavior, suspend/resume, storage, memory, frame pacing and long-session stability.
+- No claim of Xbox readiness until a package launches and passes on the physical console.
+
+## Existing controller mapping
 
 | Xbox control | Action |
 |---|---|
@@ -56,13 +111,12 @@ If the WebView2 test build cannot meet performance or compatibility requirements
 | Right bumper (RB) | Next ride |
 | Y | Street View compare |
 
-Keyboard and touch controls remain available in the browser reference build.
-
 ## Acceptance gates
 
-- Existing Python tests still pass.
-- Controller mapping tests pass under Node's built-in test runner:
-  `node --test tests/gamepad_input.test.mjs`.
-- Keyboard and touch controls continue to work.
-- A controller can steer, accelerate, brake, look, switch rides and enter compare mode.
-- Native Xbox One packaging is not marked complete until a supported Xbox One SDK/export route is available and the build is installed and tested on actual Xbox One hardware.
+- Existing Python world tests pass.
+- Existing Node gamepad tests pass: `node --test tests/gamepad_input.test.mjs`.
+- Keyboard/touch reference controls remain intact.
+- Native Windows prototype builds and launches outside the editor.
+- Memory and frame-time measurements are captured under repeatable worst-case scenes.
+- No Xbox One packaging claim until the authorized Xbox One toolchain is confirmed and the build is installed and tested on the physical original Xbox One.
+- Never merge this feature branch into the world branch unless the user explicitly asks.
