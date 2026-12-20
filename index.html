@@ -31,6 +31,8 @@
   #veh button { height: 34px; padding: 0 12px; border-radius: 17px; }
   #pad button { width: 72px; height: 72px; border-radius: 50%; }
   button.on { background: rgba(255,190,70,.82); color: #201a10; }
+  body.xbox-native #pad, body.xbox-native #veh { display: none; }
+  body.xbox-native #hint { bottom: 24px; font-size: 16px; opacity: .95; }
 </style>
 </head>
 <body>
@@ -53,6 +55,11 @@
 <script>
   // No console is visible on a phone, so any failure says so in the HUD instead of going blank.
   (function () {
+    if (new URLSearchParams(window.location.search).get('platform') === 'xbox') {
+      document.body.classList.add('xbox-native');
+      var xboxHint = document.getElementById('hint');
+      if (xboxHint) xboxHint.textContent = 'LEFT STICK steer  ·  RT accelerate  ·  LT brake  ·  RIGHT STICK camera  ·  LB/RB change ride  ·  Y compare';
+    }
     var head = document.getElementById('hud-veh');
     function say(what) {
       if (head) head.textContent = what;
