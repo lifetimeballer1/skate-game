@@ -25,6 +25,8 @@ Push-Location $repoRoot
 try {
     python scripts/export_web_town.py
     if ($LASTEXITCODE -ne 0) { throw "town.json export failed." }
+    & (Join-Path $PSScriptRoot "..\scripts\generate_xbox_assets.ps1")
+    if ($LASTEXITCODE -ne 0) { throw "Xbox package artwork generation failed." }
 }
 finally {
     Pop-Location
