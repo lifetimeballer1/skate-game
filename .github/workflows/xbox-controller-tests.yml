@@ -42,6 +42,9 @@ jobs:
           python-version: "3.12"
       - name: Export game town data
         run: python scripts/export_web_town.py
+      - name: Generate package artwork
+        shell: pwsh
+        run: pwsh scripts/generate_xbox_assets.ps1
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Restore and compile Xbox UWP app
