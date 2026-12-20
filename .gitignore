@@ -23,3 +23,9 @@ assets/imported/kenney_suburban/*.zip
 *.blend.bak-*
 *.blend1
 
+
+# Local Xbox UWP build products and private developer signing material.
+xbox/artifacts/
+xbox/Certificates/
+xbox/RogersvilleXbox/bin/
+xbox/RogersvilleXbox/obj/
