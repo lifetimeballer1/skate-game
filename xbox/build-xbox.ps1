@@ -37,7 +37,7 @@ $cert = Get-ChildItem Cert:\CurrentUser\My |
     Select-Object -First 1
 
 if (-not $cert) {
-    $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=RogersvilleSkateGame" -KeyUsage DigitalSignature -FriendlyName "Rogersville Skate Game local developer certificate" -CertStoreLocation "Cert:\CurrentUser\My" -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(3)
+    $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=RogersvilleSkateGame" -KeyUsage DigitalSignature -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3") -FriendlyName "Rogersville Skate Game local developer certificate" -CertStoreLocation "Cert:\CurrentUser\My" -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(3)
 }
 
 Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $password -Force | Out-Null
