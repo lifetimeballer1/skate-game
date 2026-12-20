@@ -31,11 +31,12 @@ Outputs are written to xbox\artifacts\. The private PFX is stored in xbox\Certif
 ## Deploy to Xbox One
 
 1. Leave the Xbox in Developer Mode and make sure a user is signed in.
-2. In Dev Home, note the console IP address and open Device Portal if you need to install the certificate/package manually.
-3. Install RogersvilleSkateGame-Dev.cer as a trusted certificate on the Xbox using Device Portal's certificate/security page.
-4. In Visual Studio, open xbox\RogersvilleXbox.sln.
-5. Select x64 and Debug. Open project Properties → Debugging, set the target to Remote Machine, enter the Xbox IP, and select Universal (Unencrypted Protocol).
-6. Pair with the PIN shown in Dev Home when Visual Studio asks, then press F5.
+2. In Dev Home, open Device Portal and note the console IP address.
+3. In Device Portal, install RogersvilleSkateGame-Dev.cer as a trusted certificate.
+4. Open Device Portal → Apps → Install app. Select the generated RogersvilleXbox .appx from xbox\artifacts\ and install it.
+5. Launch Rogersville Skate Game from Dev Home's My games & apps list.
+
+For Visual Studio remote debugging, open xbox\RogersvilleXbox.sln, select x64, configure the project Debugging target as Remote Machine, enter the Xbox IP, choose Universal (Unencrypted Protocol), pair with the Dev Home PIN, and configure the project to use the generated signing certificate.
 
 A wired Ethernet connection is preferable for deployment. Keep the Xbox in Developer Mode while testing; switch back to Retail Mode when you want normal console use.
 
