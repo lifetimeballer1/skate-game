@@ -15,27 +15,34 @@ This repository is not yet a native game project. It currently contains:
 
 The browser build is useful as a gameplay reference, but it is not itself a native Xbox package.
 
-## Platform gate — do not fake or bypass it
+## Developer Mode route — first playable milestone
 
-A native Xbox One build is not produced by changing a web build flag. Microsoft's current Godot-for-Xbox sample targets Xbox on PC and explicitly says it does **not** support Xbox One or Xbox Series X|S. Microsoft's public GDK repository also says Xbox console extensions (GDKX) are restricted to licensed partners. A console build therefore needs the appropriate Microsoft partner/console access or a porting provider with a supported Xbox One route.
+The user has a Windows PC and an Xbox One already in Developer Mode. The first practical target is therefore a **local UWP test package**, not a Store release and not a GDK-native game.
 
-Relevant official references:
+Microsoft's official Xbox media-app sample demonstrates a UWP app hosting local HTML/JavaScript inside a full-screen WebView2. Microsoft announced WebView2 availability for Xbox in November 2023. This is the route implemented in this branch:
 
-- Microsoft: [Get started with Godot for Xbox development](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/tutorials/getting-started-with-godot/gc-get-started-godot?view=gdk-2604)
-- Microsoft: [Microsoft Public GDK](https://github.com/microsoft/GDK)
-- Godot: [Console support and porting providers](https://godotengine.org/consoles/)
-- Microsoft: [UWP Xbox FAQ](https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/frequently-asked-questions)
+- Microsoft sample: https://github.com/microsoft/Media-App-Samples-for-Xbox
+- Microsoft announcement: https://blogs.windows.com/msedgedev/2023/11/01/webview2-for-xbox-announcement/
+- Microsoft UWP Xbox FAQ: https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/frequently-asked-questions
 
-The legacy UWP/Developer Mode route is a separate sideload/testing path, not a native Xbox Store release route. Microsoft's current FAQ says UWP games are no longer accepted in the Xbox Store. Do not label a browser wrapper or a UWP test package as the finished native port.
+This branch now contains an x64 UWP/WebView2 wrapper under `xbox/`. It packages the existing browser game locally (HTML, Three.js modules, textures, vehicle GLBs and generated `town.json`). It reads the physical Xbox controller in native UWP code via `Windows.Gaming.Input.Gamepad` and forwards the standard gamepad mapping to the existing JavaScript input adapter. That avoids relying on WebView2's Gamepad API provider on Xbox.
 
-## Port architecture
+The build script at `xbox/build-xbox.ps1` exports `town.json`, creates a local development signing certificate, and invokes MSBuild to create a signed sideload package. The certificate and output folders are gitignored and must remain local.
 
-1. **Keep the browser build as the reference implementation.** Preserve it as a known-playable control and gameplay baseline.
-2. **Stabilize portable gameplay rules.** Controller mappings, vehicle selection, movement tuning and camera behavior must be independent of rendering.
-3. **Choose the native runtime only after the Xbox One access route is confirmed.** Godot is a plausible runtime because the world pipeline already exports GLB, but an Xbox One-compatible console port/export template must be obtained through an authorized route.
-4. **Export the world from Blender.** Generate the visual world GLB and simplified collision GLB from the existing pipeline; keep source data and build scripts authoritative. The generated files are gitignored today, so the export must be included in the native build pipeline rather than assumed to exist.
-5. **Rebuild the playable layer in the native runtime.** Import the world, recreate the player and vehicles, third-person camera, collision, movement, menus and loading flow. Do not attempt to run the whole Three.js browser application inside a fake console target.
-6. **Optimize and verify on target hardware.** Profile memory, draw calls, shadows, collision complexity, streaming and frame pacing on a real Xbox One. A PC-only test is not a console pass.
+**Important:** this is a WebView2-hosted UWP test app. It is not a native DirectX/GDK game, and it is not ready for Store publication. UWP games are no longer accepted in the Xbox Store; commercial publishing needs the appropriate Xbox program and platform route. The Xbox One's actual WebGL/WebView2 rendering, frame rate, memory and input must be tested on hardware.
+
+## Native port path (later, only if needed)
+
+If the WebView2 test build cannot meet performance or compatibility requirements, investigate an authorized native Xbox port. Microsoft's current public Godot Xbox sample targets Xbox on PC and does not provide an Xbox One console export. Xbox console GDK extensions are restricted to licensed partners; do not claim a native console build can be produced from public desktop SDKs alone.
+
+## Current implementation
+
+1. Keep the browser build as the reference implementation.
+2. Keep the gamepad mapping platform-neutral and tested independently of Three.js.
+3. Build the UWP/WebView2 shell and package all browser runtime files locally.
+4. Bridge Xbox controller state from native UWP Gamepad API into the browser game.
+5. Build the x64 UWP package on Windows and deploy from Visual Studio to the Xbox One in Developer Mode.
+6. Test the actual console. Profile WebGL, frame pacing, memory, texture loading and controller response before deciding whether to optimize the WebView2 path or fund a native port.
 
 ## Controller mapping established in this branch
 
