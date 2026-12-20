@@ -15,6 +15,7 @@ const hudVeh = document.getElementById('hud-veh');
 const hudSpeed = document.getElementById('hud-speed');
 const hint = document.getElementById('hint');
 const canvas = document.getElementById('c');
+const IS_XBOX_WEBVIEW = new URLSearchParams(window.location.search).get('platform') === 'xbox';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -77,10 +78,15 @@ const WINDOW_FRAME = '#f2f2f0';
 
 // ------------------------------------------------------ renderer and scene --
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+// Conservative first-pass quality profile for the original Xbox One.
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: !IS_XBOX_WEBVIEW,
+  powerPreference: 'high-performance'
+});
+renderer.setPixelRatio(Math.min(IS_XBOX_WEBVIEW ? 1 : 2, window.devicePixelRatio || 1));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = IS_XBOX_WEBVIEW ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 
@@ -116,7 +122,7 @@ scene.add(new THREE.HemisphereLight(0xd6e6f4, 0x6b7050, 0.5));
 
 const sun = new THREE.DirectionalLight(0xfff2dc, 3.1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(IS_XBOX_WEBVIEW ? 1024 : 2048, IS_XBOX_WEBVIEW ? 1024 : 2048);
 sun.shadow.camera.left = -48;
 sun.shadow.camera.right = 48;
 sun.shadow.camera.top = 48;
