@@ -1979,10 +1979,12 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 function update(dt) {
+  const nativeXboxPad = typeof window !== 'undefined' ? window.__nativeXboxGamepad : null;
+  const browserPads = typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function'
+    ? navigator.getGamepads()
+    : [];
   const controller = readGamepadInput(
-    typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function'
-      ? navigator.getGamepads()
-      : [],
+    nativeXboxPad ? [nativeXboxPad] : browserPads,
     gamepadButtonState
   );
   if (controller.comparePressed) compareSpot();
