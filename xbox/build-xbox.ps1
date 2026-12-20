@@ -49,7 +49,8 @@ Write-Host "Building and signing the Xbox One UWP package..."
 $buildArgs = @(
     $project,
     "/restore",
-    "/t:AppxPackage",
+    "/t:Build",
+    "/p:GenerateAppxPackageOnBuild=true",
     "/p:Configuration=$Configuration",
     "/p:Platform=x64",
     "/p:AppxPackageSigningEnabled=true",
