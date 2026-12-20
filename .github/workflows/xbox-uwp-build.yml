@@ -11,6 +11,7 @@ on:
       - "index.html"
       - "scripts/export_web_town.py"
       - "scripts/generate_xbox_assets.ps1"
+      - "scripts/generate_xbox_assets.ps1"
       - "src/rogersville_world/geo.py"
       - "data/rogersville_osm.json"
       - "data/rogersville_elevation.json"
@@ -36,12 +37,43 @@ jobs:
         run: pwsh scripts/generate_xbox_assets.ps1
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
-      - name: Restore and compile Xbox UWP app
+      - name: Create temporary package signing certificate
         shell: pwsh
-        run: >
-          msbuild xbox/RogersvilleXbox/RogersvilleXbox.csproj
-          /restore
-          /t:Build
-          /p:Configuration=Release
-          /p:Platform=x64
-          /p:AppxPackageSigningEnabled=false
+        run: |
+          New-Item -ItemType Directory -Force -Path "xbox/artifacts" | Out-Null
+          $passwordText = [Guid]::NewGuid().ToString("N")
+          $password = ConvertTo-SecureString -String $passwordText -Force -AsPlainText
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=RogersvilleSkateGame" -KeyUsage DigitalSignature -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3") -FriendlyName "Temporary Rogersville Xbox CI package certificate" -CertStoreLocation "Cert:\CurrentUser\My" -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(2)
+          $pfxPath = Join-Path $env:RUNNER_TEMP "RogersvilleSkateGame-CI.pfx"
+          Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $password -Force | Out-Null
+          Export-Certificate -Cert $cert -FilePath "xbox/artifacts/RogersvilleSkateGame-Dev.cer" -Force | Out-Null
+          "APPX_CERT_PASSWORD=$passwordText" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "APPX_CERT_PFX=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "APPX_CERT_THUMBPRINT=$($cert.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build and sign Xbox One UWP package
+        shell: pwsh
+        run: |
+          $outputDir = Join-Path $env:GITHUB_WORKSPACE "xbox\artifacts\"
+          $buildArgs = @(
+            "xbox/RogersvilleXbox/RogersvilleXbox.csproj",
+            "/restore",
+            "/t:AppxPackage",
+            "/p:Configuration=Release",
+            "/p:Platform=x64",
+            "/p:AppxPackageSigningEnabled=true",
+            "/p:PackageCertificateKeyFile=$env:APPX_CERT_PFX",
+            "/p:PackageCertificatePassword=$env:APPX_CERT_PASSWORD",
+            "/p:PackageCertificateThumbprint=$env:APPX_CERT_THUMBPRINT",
+            "/p:UapAppxPackageBuildMode=SideLoad",
+            "/p:AppxBundle=Never",
+            "/p:AppxPackageDir=$outputDir"
+          )
+          & msbuild @buildArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload signed Xbox test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: RogersvilleSkateGame-XboxOne-UWP-test
+          path: xbox/artifacts/**
+          if-no-files-found: error
+          retention-days: 7
