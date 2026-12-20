@@ -1,0 +1,43 @@
+name: Xbox One UWP package build
+
+on:
+  push:
+    branches:
+      - feat/xbox-one-port
+    paths:
+      - "xbox/**"
+      - "web/**"
+      - "assets/**"
+      - "index.html"
+      - "scripts/export_web_town.py"
+      - "src/rogersville_world/geo.py"
+      - "data/rogersville_osm.json"
+      - "data/rogersville_elevation.json"
+      - ".github/workflows/xbox-uwp-build.yml"
+  pull_request:
+    branches:
+      - feat/rogersville-skate-world
+
+jobs:
+  build-uwp:
+    runs-on: windows-2022
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export game town data
+        run: python scripts/export_web_town.py
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Restore and compile Xbox UWP app
+        shell: pwsh
+        run: >
+          msbuild xbox/RogersvilleXbox/RogersvilleXbox.csproj
+          /restore
+          /t:Build
+          /p:Configuration=Release
+          /p:Platform=x64
+          /p:AppxPackageSigningEnabled=false
