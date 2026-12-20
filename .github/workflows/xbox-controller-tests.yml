@@ -1,0 +1,22 @@
+name: Xbox controller input tests
+
+on:
+  push:
+    branches:
+      - feat/xbox-one-port
+  pull_request:
+    branches:
+      - feat/rogersville-skate-world
+
+jobs:
+  controller-input:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test controller input mapping
+        run: node --test tests/gamepad_input.test.mjs
