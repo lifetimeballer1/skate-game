@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  IgnorableNamespaces="uap mp">
+  <Identity Name="RogersvilleSkateGame.Dev"
+            Publisher="CN=RogersvilleSkateGame"
+            Version="0.1.0.0" />
+  <mp:PhoneIdentity PhoneProductId="2c4c32aa-2f65-4e36-8f82-48c7d9dfe1a1"
+                    PhonePublisherId="00000000-0000-0000-0000-000000000000" />
+  <Properties>
+    <DisplayName>Rogersville Skate Game</DisplayName>
+    <PublisherDisplayName>Rogersville Skate Game</PublisherDisplayName>
+    <Logo>Assets\Logo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal"
+                        MinVersion="10.0.26100.0"
+                        MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="x-generate" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="RogersvilleXbox.App">
+      <uap:VisualElements DisplayName="Rogersville Skate Game"
+                          Square150x150Logo="Assets\Logo.png"
+                          Square44x44Logo="Assets\Logo.png"
+                          Description="Rogersville Skate Game developer test build"
+                          BackgroundColor="#101010">
+        <uap:DefaultTile Wide310x150Logo="Assets\Logo.png" />
+        <uap:SplashScreen Image="Assets\Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+  </Capabilities>
+</Package>
