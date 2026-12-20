@@ -22,7 +22,8 @@ The main path is:
 - `index.html` and `web/game.js` are the Three.js browser reference.
 - The platform-neutral controller mapping and tests are already in this branch.
 - `xbox/` contains an x64 UWP/WebView2 test shell and package script.
-- There is not yet a native Godot game project or an Xbox One GDKX build.
+- A minimal native Godot graybox project now exists under `godot/`; it is a Windows prototype, not an Xbox One build.
+- There is no Xbox One GDKX build or confirmed console export route.
 - The final generated world/collision GLBs are local/regenerable and are not committed.
 
 ## Platform facts that control the plan
@@ -64,7 +65,7 @@ The original Xbox One is the minimum target, not a later Series console. Optimiz
 - Instrument peak resident memory, scene-load spikes, GPU frame time, CPU frame time and worst-case traversal. Do not mark performance complete from editor estimates alone.
 - Every memory budget must be measured on the actual target hardware and updated from profiling evidence. Do not invent a console memory allowance from the PC prototype.
 
-For the temporary UWP wrapper, use the conservative app-class memory ceiling documented for UWP apps unless the package is formally classified and validated as a game. Do not enable unrelated capabilities to try to obtain a larger budget.
+For UWP on Xbox One, Microsoft's published foreground limits are 1 GB for apps and 5 GB for Xbox Live Creators Program games. These are classification-dependent; do not assume the wrapper qualifies for the game budget. Microsoft also notes that the limits do not apply while running under the Visual Studio debugger, so a debugger session is not a valid memory acceptance test. The actual native title budget must be confirmed through the authorized console program and profiled on hardware. Reference: https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/system-resource-allocation.
 
 ## Milestones
 
@@ -74,9 +75,9 @@ For the temporary UWP wrapper, use the conservative app-class memory ceiling doc
 - Record the exact Godot version and Windows export toolchain used for the PC prototype.
 
 ### M1 — native Windows vertical slice
-- Create a minimal Godot project in a separate runtime folder.
-- Load one representative Rogersville block, not the whole town.
-- Add third-person movement, camera, controller support and one rideable vehicle.
+- Complete and validate the minimal Godot project under `godot/`.
+- Replace the generic graybox street with one representative Rogersville block from the generated world assets.
+- Add a rideable vehicle and confirm the controller mapping.
 - Build a standalone Windows executable.
 - Record startup time, packaged size, resident RAM, peak RAM and frame-time percentiles.
 
