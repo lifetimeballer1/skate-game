@@ -2,6 +2,8 @@ import json
 import struct
 from pathlib import Path
 
+import pytest
+
 from rogersville_world.skate_kit import (
     KENNEY_TIER2_PICKS,
     build_bench,
@@ -54,6 +56,14 @@ def test_kenney_tier2_picks_match_glb_dims():
                for k, v in KENNEY_TIER2_PICKS.items() if k != "u")
     glb_dir = (Path(__file__).resolve().parents[1] / "assets" / "imported"
                / "kenney_suburban" / "extracted" / "Models" / "GLB format")
+    # This licensed CC0 asset pack is intentionally kept local and is not committed.
+    # Preserve the dimension check on developer machines that have extracted it,
+    # but do not fail clean-checkout CI solely because the optional pack is absent.
+    missing = [code for code in KENNEY_TIER2_PICKS
+               if not (glb_dir / f"building-type-{code}.glb").is_file()]
+    if missing:
+        pytest.skip("Kenney Suburban GLBs are local/untracked; extract the asset pack to run this check")
+
     for code, (_kind, target_w) in KENNEY_TIER2_PICKS.items():
         data = (glb_dir / f"building-type-{code}.glb").read_bytes()
         clen = struct.unpack_from("<I", data, 12)[0]
