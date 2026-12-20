@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { readGamepadInput } from './gamepad_input.mjs';
 
 const hudVeh = document.getElementById('hud-veh');
 const hudSpeed = document.getElementById('hud-speed');
@@ -1915,6 +1916,14 @@ function setVeh(type) {
   });
 }
 
+const VEHICLE_ORDER = ['skate', 'bike', 'car'];
+function cycleVehicle(direction) {
+  const current = VEHICLE_ORDER.indexOf(player.type);
+  const next = (current + direction + VEHICLE_ORDER.length) % VEHICLE_ORDER.length;
+  setVeh(VEHICLE_ORDER[next]);
+}
+const gamepadButtonState = {};
+
 const KEYS = {
   ArrowLeft: 'left', a: 'left', A: 'left',
   ArrowRight: 'right', d: 'right', D: 'right',
@@ -1970,15 +1979,35 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 function update(dt) {
-  if (input.gas || input.brake || input.left || input.right) leaveCompare();
+  const controller = readGamepadInput(
+    typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function'
+      ? navigator.getGamepads()
+      : [],
+    gamepadButtonState
+  );
+  if (controller.comparePressed) compareSpot();
+  if (controller.previousVehiclePressed) cycleVehicle(-1);
+  if (controller.nextVehiclePressed) cycleVehicle(1);
+
+  const gas = input.gas || controller.gas;
+  const brake = input.brake || controller.brake;
+  const steer = clamp(
+    (input.right ? 1 : 0) - (input.left ? 1 : 0) + controller.steer,
+    -1,
+    1
+  );
+  if (gas || brake || Math.abs(steer) > 0.05) leaveCompare();
+
+  if (controller.lookX || controller.lookY) {
+    camLook.yaw -= controller.lookX * 2.1 * dt;
+    camLook.pitch = clamp(camLook.pitch + controller.lookY * 1.4 * dt, -0.12, 0.85);
+  }
+
   const V = VEH[player.type];
-  if (input.gas) player.v += V.accel * dt;
-  if (input.brake) player.v -= V.brake * dt;
+  if (gas) player.v += V.accel * dt;
+  if (brake) player.v -= V.brake * dt;
   player.v -= V.drag * player.v * dt;
   player.v = clamp(player.v, 0, V.maxV);
-
-  const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  player.h += steer * V.turn * Math.min(1, player.v / 3.2) * dt;
 
   const fx = Math.sin(player.h), fy = Math.cos(player.h);
   player.x += fx * player.v * dt;
