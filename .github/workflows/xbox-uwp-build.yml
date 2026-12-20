@@ -57,7 +57,8 @@ jobs:
           $buildArgs = @(
             "xbox/RogersvilleXbox/RogersvilleXbox.csproj",
             "/restore",
-            "/t:AppxPackage",
+            "/t:Build",
+            "/p:GenerateAppxPackageOnBuild=true",
             "/p:Configuration=Release",
             "/p:Platform=x64",
             "/p:AppxPackageSigningEnabled=true",
