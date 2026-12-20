@@ -3,11 +3,15 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const WORLD_HALF_SIZE := 180.0
 
+var _hud_label: Label
+var _hud_elapsed := 0.0
+
 func _ready() -> void:
 	_build_environment()
 	_build_street()
 	_build_test_block()
 	_spawn_player()
+	_build_debug_hud()
 
 func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
@@ -81,6 +85,29 @@ func _spawn_player() -> void:
 
 	player.position = Vector3(0.0, 0.1, 42.0)
 	add_child(player)
+
+func _build_debug_hud() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.name = "PerformanceHUD"
+	add_child(canvas)
+	_hud_label = Label.new()
+	_hud_label.position = Vector2(16.0, 14.0)
+	_hud_label.add_theme_font_size_override("font_size", 18)
+	_hud_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	_hud_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
+	_hud_label.add_theme_constant_override("shadow_offset_x", 2)
+	_hud_label.add_theme_constant_override("shadow_offset_y", 2)
+	canvas.add_child(_hud_label)
+
+func _process(delta: float) -> void:
+	_hud_elapsed += delta
+	if _hud_elapsed < 0.5:
+		return
+	_hud_elapsed = 0.0
+	var static_mb := float(Performance.get_monitor(Performance.MEMORY_STATIC)) / 1048576.0
+	var peak_mb := float(Performance.get_monitor(Performance.MEMORY_STATIC_MAX)) / 1048576.0
+	var fps := Engine.get_frames_per_second()
+	_hud_label.text = "FPS: %d   Static RAM: %.1f MB   Peak: %.1f MB" % [fps, static_mb, peak_mb]
 
 func _add_box(object_name: String, position: Vector3, size: Vector3, color: Color, collision_enabled: bool) -> void:
 	var body: StaticBody3D
